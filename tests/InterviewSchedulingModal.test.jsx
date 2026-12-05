@@ -35,9 +35,19 @@ const renderModal = (props = {}) =>
     />
   )
 
+// A fixed date ages out: the component's min is now + 30 minutes, so a hardcoded
+// value eventually blocks native form validation and nothing submits.
+const futureDateTime = (hoursAhead = 24) => {
+  const d = new Date(Date.now() + hoursAhead * 60 * 60 * 1000)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const SCHEDULED_DATE = futureDateTime()
+
 const fillAndSubmit = () => {
   fireEvent.change(screen.getByLabelText('Date & Time'), {
-    target: { name: 'scheduled_date', value: '2026-10-01T14:00' },
+    target: { name: 'scheduled_date', value: SCHEDULED_DATE },
   })
   fireEvent.click(screen.getByRole('button', { name: /schedule interview/i }))
 }
@@ -115,7 +125,7 @@ describe('InterviewSchedulingModal', () => {
         request_id: 12,
         freelancer_id: 5,
         interview_type: 'video',
-        scheduled_date: '2026-10-01T14:00',
+        scheduled_date: SCHEDULED_DATE,
         duration_minutes: '45',
         location: '',
         interview_notes: '',
