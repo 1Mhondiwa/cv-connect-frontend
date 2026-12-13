@@ -40,7 +40,7 @@ CV-Connect Frontend is a modern React application that provides an intuitive int
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+
+- Node.js 20.19+ (or 22.12+; CI and local development run Node 24)
 - Modern web browser
 
 ### Installation
