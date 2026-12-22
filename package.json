@@ -1,7 +1,7 @@
 {
-  "name": "frontend",
+  "name": "cv-connect-web",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,9 +14,11 @@
     "prepare": "husky"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
     "axios": "^1.22.0",
-    "html2canvas": "^1.4.1",
-    "jspdf": "^3.0.2",
+    "bootstrap": "^5.3.9",
+    "bootstrap-icons": "^1.13.2",
+    "jspdf": "^4.2.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.7.0",
@@ -31,7 +33,7 @@
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.6.0",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.30.1",
     "eslint-plugin-react-hooks": "^5.2.0",
     "eslint-plugin-react-refresh": "^0.4.20",
@@ -40,11 +42,14 @@
     "jsdom": "^30.0.1",
     "lint-staged": "^17.3.0",
     "vite": "^7.0.4",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.{js,jsx}": [
       "eslint --fix --max-warnings 0"
     ]
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
