@@ -6,7 +6,10 @@ The web app for CV Connect, a platform where companies find and hire freelancers
 
 **[Open the live site](https://cv-connect-app.vercel.app)**
 
-![A company's requests in CV Connect](docs/screenshot.webp)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.webp">
+  <img src="docs/screenshot.webp" alt="A company's requests in CV Connect">
+</picture>
 
 Part of a three-repo project: [API](https://github.com/1Mhondiwa/cv-connect-backend) · **Web** · [Mobile](https://github.com/1Mhondiwa/cv-connect-mobile)
 
@@ -14,6 +17,7 @@ Part of a three-repo project: [API](https://github.com/1Mhondiwa/cv-connect-back
 
 ## What it does
 
+- **Visitors** can drop their own CV on the landing page and see what we read from it, without an account
 - **Freelancers** upload a CV, check the details read from it, answer interview invitations, and sign contracts
 - **Companies** describe the work, compare the people recommended to them, interview them and hire them
 - **Staff** review companies, answer requests and recommend freelancers
@@ -25,6 +29,7 @@ Part of a three-repo project: [API](https://github.com/1Mhondiwa/cv-connect-back
 React 19, Vite 7, React Router 7, TanStack Query, Socket.io, WebRTC, Recharts, Vitest and Testing Library.
 
 - One component library and one dashboard frame for all four roles
+- Light and dark mode from one set of colours, without a line of JavaScript
 - One folder per feature, each with its own tests
 - Charts, dashboards and the PDF writer load only when they are needed
 - Keyboard and screen reader support: native dialogs, labelled fields, a table behind every chart

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Home from '../../src/pages/Home';
@@ -44,14 +44,45 @@ describe('the CV reader', () => {
   });
 });
 
-it('tells one hire in four steps, and marks the one in view', () => {
-  let report;
-  vi.stubGlobal('IntersectionObserver', class { constructor(callback) { report = callback; } observe() {} disconnect() {} });
-  renderApp(<Home />);
-  const steps = within(screen.getByRole('navigation', { name: 'Steps of a hire' })).getAllByRole('link');
-  expect(steps).toHaveLength(4);
-  expect(steps[0]).toHaveAttribute('aria-current', 'step');
-  act(() => report([{ isIntersecting: true, target: { id: 'meet' } }]));
-  expect(steps[2]).toHaveAttribute('aria-current', 'step');
-  vi.unstubAllGlobals();
+describe('while scrolling', () => {
+  let observers;
+  const scrollTo = (target, isIntersecting = true) => act(() => observers.forEach(({ seen, report }) => seen.includes(target) && report([{ isIntersecting, target }])));
+
+  beforeEach(() => {
+    observers = [];
+    vi.stubGlobal('IntersectionObserver', class {
+      constructor(report) { this.report = report; this.seen = []; observers.push(this); }
+      observe(target) { this.seen.push(target); }
+      disconnect() {}
+    });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('tells one hire in four steps, and marks the one in view', () => {
+    renderApp(<Home />);
+    const steps = within(screen.getByRole('navigation', { name: 'Steps of a hire' })).getAllByRole('link');
+    expect(steps).toHaveLength(4);
+    expect(steps[0]).toHaveAttribute('aria-current', 'step');
+    scrollTo(document.getElementById('meet'));
+    expect(steps[2]).toHaveAttribute('aria-current', 'step');
+  });
+
+  it('plays the film only while it is on the screen', () => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
+    renderApp(<Home />);
+    expect(play).not.toHaveBeenCalled();
+    scrollTo(screen.getByLabelText(/interviews a freelancer by video/));
+    expect(play).toHaveBeenCalledOnce();
+    scrollTo(screen.getByLabelText(/interviews a freelancer by video/), false);
+    expect(pause).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the film still for people who asked for less motion', () => {
+    vi.stubGlobal('matchMedia', (query) => ({ matches: query.includes('reduce') }));
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    renderApp(<Home />);
+    scrollTo(screen.getByLabelText(/interviews a freelancer by video/));
+    expect(play).not.toHaveBeenCalled();
+  });
 });

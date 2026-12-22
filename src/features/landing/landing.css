@@ -2,8 +2,9 @@
 .landing h1, .landing h2 { font-weight: 600; letter-spacing: -0.045em; line-height: 1.02; text-wrap: balance; }
 .landing h2:not(.ui-card__title) { margin: 0 0 20px; font-size: clamp(2.125rem, 4.4vw, 3.5rem); }
 
-/* Hero */
-.landing-hero { padding: clamp(36px, 4vw, 56px) 0 0; background: linear-gradient(var(--accent) calc(100% - 72px), #fff 0); }
+/* Hero: orange paper and dark ink, on every device */
+.landing-hero { padding: clamp(36px, 4vw, 56px) 0 0; background: linear-gradient(var(--accent) calc(100% - 72px), var(--surface) 0); }
+.landing-hero > div { color-scheme: light; color: var(--ink); }
 .landing-hero > div { display: grid; gap: 32px 56px; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); grid-template-rows: auto auto auto 1fr; }
 .landing-hero h1 { grid-column: 1 / -1; margin: 0; font-size: clamp(2.75rem, 8.2vw, 6.25rem); line-height: 0.96; }
 .landing-hero__intro p { margin: 0; font-size: 1.1875rem; font-weight: 500; line-height: 1.5; }
@@ -42,7 +43,7 @@
 .reader__try { display: flex; align-items: center; gap: 16px; padding: 20px; border: 2px dashed var(--ink); border-radius: 16px; background: #fff; }
 .reader__try:hover, .reader.is-over .reader__try { background: var(--accent-soft); }
 .reader__error:empty { display: none; }
-.reader__try i { color: var(--accent-strong); font-size: 1.75rem; line-height: 1; }
+.reader__try i { color: var(--accent-text); font-size: 1.75rem; line-height: 1; }
 .reader__try strong, .reader__try small { display: block; }
 .reader__try small { color: var(--ink-soft); font-size: 0.875rem; }
 
@@ -73,7 +74,7 @@
 .story__steps li { scroll-margin-top: 110px; }
 .story__steps li > h3 { margin: 0 0 8px; font-size: 1.625rem; font-weight: 600; letter-spacing: -0.025em; }
 .story__steps li > p { max-width: 52ch; margin: 0 0 24px; color: var(--ink-soft); font-size: 1.0625rem; }
-.story__picture { padding: clamp(16px, 3vw, 36px); border-radius: 24px; background: #f3f4f6; }
+.story__picture { padding: clamp(16px, 3vw, 36px); border-radius: 24px; background: var(--muted); }
 .story__picture .ui-item { box-shadow: 0 12px 28px -14px rgba(17, 24, 39, 0.25); }
 .story-call { overflow: hidden; border-radius: 16px; background: #0b0d12; color: #fff; }
 .story-call header, .story-call footer { display: flex; align-items: center; gap: 10px; padding: 14px 18px; font-weight: 500; }
@@ -85,30 +86,30 @@
 .story-call footer span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #2a313d; }
 .story-call footer span:last-child { background: #dc3545; }
 .story-chat { display: grid; gap: 10px; }
-.story-chat p { justify-self: start; margin: 0; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: #fff; font-size: 0.9375rem; }
-.story-chat .is-mine { justify-self: end; border-radius: 16px 16px 4px 16px; background: var(--accent-strong); color: #fff; }
+.story-chat p { justify-self: start; margin: 0; padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: var(--surface); font-size: 0.9375rem; }
+.story-chat .is-mine { justify-self: end; border-radius: 16px 16px 4px 16px; background: var(--accent-fill); color: #fff; }
 
 /* Two sides */
 .landing-sides { display: grid; grid-template-columns: 1fr 1fr; }
 .landing-sides > div { display: flex; flex-direction: column; align-items: flex-start; padding: clamp(48px, 7vw, 104px) clamp(20px, 6vw, 96px); background: var(--accent-soft); scroll-margin-top: 68px; }
 .landing-sides > div:first-child { padding-left: max(20px, (100vw - 1240px) / 2); }
-.landing-sides > div:last-child { background: var(--accent); }
+.landing-sides > div:last-child { background: var(--accent); color: var(--ink); color-scheme: light; }
 .landing-sides ul { display: grid; gap: 16px; margin: 0 0 36px; padding: 0; font-size: 1.125rem; list-style: none; }
-.landing-sides li { max-width: 40ch; padding-top: 16px; border-top: 1px solid rgba(17, 24, 39, 0.2); }
-.landing-sides .ui-button { margin-top: auto; background: var(--ink); color: #fff; }
-.landing-sides .ui-button:hover { background: #000; }
+.landing-sides li { max-width: 40ch; padding-top: 16px; border-top: 1px solid light-dark(rgba(17, 24, 39, 0.2), rgba(255, 255, 255, 0.2)); }
+.landing-sides .ui-button { margin-top: auto; background: var(--ink); color: var(--surface); }
+.landing-sides .ui-button:hover { background: light-dark(#000, #fff); }
 
 /* Demo and questions */
-.landing-demo { overflow: hidden; background: var(--ink); color: #fff; }
+.landing-demo { overflow: hidden; background: #111827; color: #fff; }
 .landing-demo .site-wrap { display: grid; align-items: center; gap: 56px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .landing-demo .site-section__intro { color: #d1d5db; }
-.landing-demo img { width: min(150%, 1000px); max-width: none; height: auto; border-radius: 14px; }
+.landing-demo video { width: 100%; height: auto; border-radius: 14px; }
 .landing-questions .site-wrap { display: grid; gap: 32px 56px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .landing-questions details { border-top: 1px solid var(--line); }
 .landing-questions details:last-child { border-bottom: 1px solid var(--line); }
 .landing-questions summary { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0; font-size: 1.125rem; font-weight: 600; cursor: pointer; list-style: none; }
 .landing-questions summary::-webkit-details-marker { display: none; }
-.landing-questions summary::after { content: '+'; color: var(--accent-strong); font-size: 1.5rem; font-weight: 400; line-height: 1; }
+.landing-questions summary::after { content: '+'; color: var(--accent-text); font-size: 1.5rem; font-weight: 400; line-height: 1; }
 .landing-questions details[open] summary::after { content: '−'; }
 .landing-questions details p { max-width: 60ch; margin: 0 0 24px; color: var(--ink-soft); }
 .landing .site-section { padding: clamp(72px, 11vw, 144px) 0; }
@@ -120,7 +121,6 @@
   .reader__pages { grid-area: auto; }
   .story__index { position: static; }
   .story__index nav { display: none; }
-  .landing-demo img { width: 100%; }
 }
 @media (max-width: 640px) {
   .reader__pages { grid-template-columns: minmax(0, 1fr); }
