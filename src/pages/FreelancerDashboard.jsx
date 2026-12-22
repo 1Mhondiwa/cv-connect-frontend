@@ -41,7 +41,7 @@ const FreelancerDashboard = () => {
   return (
     <DashboardLayout
       portal={ROLES.freelancer.label} sections={SECTIONS} badges={{ messages: chat.unread }} active={tab} onSelect={setTab}
-      user={{ name: fullName(profile) || user.email, role: profile?.headline || ROLES.freelancer.label, picture: profile?.profile_picture_url }}
+      user={{ name: fullName(profile || user), role: profile?.headline || ROLES.freelancer.label, picture: (profile || user).profile_picture_url }}
     >
       {panels[tab]}
     </DashboardLayout>

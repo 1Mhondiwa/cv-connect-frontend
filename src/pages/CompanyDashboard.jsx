@@ -48,7 +48,7 @@ const CompanyDashboard = () => {
   return (
     <DashboardLayout
       portal={ROLES.associate.label} sections={SECTIONS} badges={{ messages: chat.unread }} active={tab} onSelect={setTab}
-      user={{ name: profile?.contact_person || user.email, role: profile?.company_name || ROLES.associate.label, picture: profile?.profile_picture_url }}
+      user={{ name: (profile || user).contact_person, role: (profile || user).company_name || ROLES.associate.label, picture: (profile || user).profile_picture_url }}
     >
       {panels[tab]}
     </DashboardLayout>

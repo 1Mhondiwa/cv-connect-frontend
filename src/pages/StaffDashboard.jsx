@@ -9,6 +9,7 @@ import FreelancersPanel from '../features/admin/FreelancersPanel';
 import Overview from '../features/admin/Overview';
 import SystemReport from '../features/admin/SystemReport';
 import TalentRequestsPanel from '../features/admin/TalentRequestsPanel';
+import { fullName } from '../lib/format';
 import { ROLES } from '../lib/roles';
 
 // The charts are the heaviest part of the app, so they load when they are opened.
@@ -55,7 +56,7 @@ const StaffDashboard = () => {
     system: <SystemReport />,
   };
   return (
-    <DashboardLayout portal={role} sections={sections} active={tab} onSelect={setTab} user={{ name: user.email.split('@')[0], role }}>
+    <DashboardLayout portal={role} sections={sections} active={tab} onSelect={setTab} user={{ name: fullName(user) || user.email.split('@')[0], role }}>
       {panels[tab]}
     </DashboardLayout>
   );
