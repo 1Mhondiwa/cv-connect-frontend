@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Avatar, Button, Card, EmptyState, Field, QueryView, StatusBadge, useNotify } from '../../components/ui';
 import api from '../../lib/api';
 import { errorMessage, formatDateTime, humanize } from '../../lib/format';
 import { refresh, useApi } from '../../lib/queries';
-import { onLive } from '../../lib/realtime';
 import VideoCall from '../calls/VideoCall';
 import FeedbackModal from './FeedbackModal';
 import InterviewDetails from './InterviewDetails';
@@ -28,11 +27,6 @@ const InterviewsPanel = ({ userType }) => {
   const [opened, setOpened] = useState(null);
   const interviews = useApi(INTERVIEWS);
   const isCompany = userType === 'associate';
-
-  useEffect(() => {
-    const reload = () => refresh(client, INTERVIEWS);
-    return onLive({ interview_updated: reload, connect: reload });
-  }, [client]);
 
   const change = async (interview, request) => {
     setBusyId(interview.interview_id);

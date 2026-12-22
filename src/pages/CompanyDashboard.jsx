@@ -5,6 +5,7 @@ import CompanyAccount from '../features/account/CompanyAccount';
 import CompanyOverview from '../features/account/CompanyOverview';
 import HiredPanel from '../features/hiring/HiredPanel';
 import InterviewsPanel from '../features/interviews/InterviewsPanel';
+import { useLiveInterviews } from '../features/interviews/useLiveInterviews';
 import MessagesPanel from '../features/messages/MessagesPanel';
 import { useMessages } from '../features/messages/useMessages';
 import MyRequests from '../features/requests/MyRequests';
@@ -30,6 +31,7 @@ const CompanyDashboard = () => {
   const { user } = useAuth();
   const [tab, setTab] = useTab(SECTIONS);
   const chat = useMessages({ userId: user.user_id, isOpen: tab === 'messages' });
+  useLiveInterviews();
   const profile = useApi('/associate/profile').data?.profile;
 
   const openConversation = (id) => {

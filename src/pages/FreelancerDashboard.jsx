@@ -5,6 +5,7 @@ import FreelancerOverview from '../features/account/FreelancerOverview';
 import MyContracts from '../features/hiring/MyContracts';
 import InterviewsPanel from '../features/interviews/InterviewsPanel';
 import MyFeedback from '../features/interviews/MyFeedback';
+import { useLiveInterviews } from '../features/interviews/useLiveInterviews';
 import MessagesPanel from '../features/messages/MessagesPanel';
 import { useMessages } from '../features/messages/useMessages';
 import ProfilePanel from '../features/profile/ProfilePanel';
@@ -29,6 +30,7 @@ const FreelancerDashboard = () => {
   const { user } = useAuth();
   const [tab, setTab] = useTab(SECTIONS);
   const chat = useMessages({ userId: user.user_id, isOpen: tab === 'messages' });
+  useLiveInterviews();
   const profile = useApi('/freelancer/profile').data?.profile;
   const panels = {
     overview: <FreelancerOverview unread={chat.unread} onSelect={setTab} />,

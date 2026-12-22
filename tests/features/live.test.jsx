@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import InterviewsPanel from '../../src/features/interviews/InterviewsPanel';
+import { useLiveInterviews } from '../../src/features/interviews/useLiveInterviews';
 import MessagesPanel from '../../src/features/messages/MessagesPanel';
 import { useMessages } from '../../src/features/messages/useMessages';
-import { mockApi, renderApp } from '../helpers';
+import FreelancerDashboard from '../../src/pages/FreelancerDashboard';
+import { mockApi, renderApp, signInAs } from '../helpers';
 
 // A stand-in for the live connection that a test can speak through
 const live = vi.hoisted(() => {
@@ -81,10 +83,14 @@ describe('messages', () => {
 
 describe('interviews', () => {
   const interview = { interview_id: 4, request_title: 'Checkout', status: 'scheduled', interview_type: 'video', duration_minutes: 45, scheduled_date: '2030-01-02T10:00:00Z', freelancer_first_name: 'Amara', freelancer_last_name: 'Okafor', associate_company: 'Acme', feedback: [] };
+  const Panel = ({ userType }) => {
+    useLiveInterviews();
+    return <InterviewsPanel userType={userType} />;
+  };
   const show = (userType, changes = {}, answers = {}) => {
     const item = { ...interview, ...changes };
     const api = mockApi({ 'GET /interview': () => ({ interviews: [{ ...item }] }), ...answers });
-    renderApp(<InterviewsPanel userType={userType} />);
+    renderApp(<Panel userType={userType} />);
     return { api, item };
   };
 
@@ -107,6 +113,17 @@ describe('interviews', () => {
     await screen.findByText('Accepted', { selector: '.ui-badge' });
     item.status = 'in_progress';
     await act(async () => live.receive('connect'));
+    expect(await screen.findByRole('button', { name: 'Join call' })).toBeInTheDocument();
+  });
+  it('notices a call that starts while another tab is open', async () => {
+    const item = { ...interview, status: 'accepted' };
+    const { sent } = mockApi({ 'GET /interview': () => ({ interviews: [{ ...item }] }) });
+    signInAs({ user_type: 'freelancer', first_name: 'Amara', last_name: 'Okafor' });
+    renderApp(<FreelancerDashboard />);
+    await waitFor(() => expect(sent('GET', '/interview')).toHaveLength(1));
+    item.status = 'in_progress';
+    await act(async () => live.receive('interview_updated', {}));
+    fireEvent.click(screen.getByRole('button', { name: 'Interviews' }));
     expect(await screen.findByRole('button', { name: 'Join call' })).toBeInTheDocument();
   });
   it('asks a company before it cancels', async () => {
