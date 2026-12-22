@@ -3,7 +3,8 @@ import { API_BASE_URL } from './api';
 const LOCALE = 'en-GB';
 
 const show = (value, options) => {
-  const date = new Date(value);
+  // A day without a time belongs to no time zone, so it is read as local
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T00:00` : value);
   return value && !Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat(LOCALE, options).format(date) : '–';
 };
 
