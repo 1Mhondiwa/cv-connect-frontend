@@ -3,9 +3,9 @@ import { Avatar, Button, Card, EmptyState, QueryView, useNotify } from '../../co
 import { errorMessage, formatDateTime, formatDay } from '../../lib/format';
 import './Messages.css';
 
+const nameOf = (conversation) => conversation?.freelancer_name || conversation?.associate_name || 'Conversation';
 // A freelancer also sees which company the person writes for.
-const nameOf = (conversation) =>
-  conversation?.freelancer_name || [conversation?.associate_name, conversation?.associate_company].filter(Boolean).join(', ') || 'Conversation';
+const titleOf = (conversation) => [nameOf(conversation), conversation?.associate_company].filter(Boolean).join(', ');
 
 const ConversationList = ({ items, selected, onOpen }) => (
   <ul className="chat__list">
@@ -110,7 +110,7 @@ const MessagesPanel = ({ chat, userId }) => {
       </Card>
 
       <Card
-        title={selected === null ? 'Messages' : nameOf(conversation)}
+        title={selected === null ? 'Messages' : titleOf(conversation)}
         actions={selected !== null && <Button className="chat__back" size="sm" variant="quiet" icon="arrow-left" onClick={() => chat.open(null)}>All conversations</Button>}
       >
         {selected === null ? (
