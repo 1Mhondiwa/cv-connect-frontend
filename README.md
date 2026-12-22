@@ -6,7 +6,10 @@ The web app for CV Connect, a platform where companies find and hire freelancers
 
 **[Open the live site](https://cv-connect-app.vercel.app)**
 
-![A company's requests in CV Connect](docs/screenshot.webp)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.webp">
+  <img src="docs/screenshot.webp" alt="A company's requests in CV Connect">
+</picture>
 
 Part of a three-repo project: [API](https://github.com/1Mhondiwa/cv-connect-backend) · **Web** · [Mobile](https://github.com/1Mhondiwa/cv-connect-mobile)
 
