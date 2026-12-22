@@ -1,0 +1,25 @@
+.chat { display: grid; gap: 24px; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); }
+.chat__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; margin: 0; padding: 0; list-style: none; }
+.chat__person { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px; border: 2px solid transparent; border-radius: 12px; background: none; color: var(--ink); text-align: left; }
+.chat__person:hover { background: var(--page); }
+.chat__person[aria-current='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.chat__summary { flex: 1; min-width: 0; }
+.chat__person strong, .chat__person small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat__person small { color: var(--ink-soft); }
+.chat__unread { min-width: 24px; padding: 2px 7px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 0.75rem; font-weight: 700; text-align: center; }
+.chat__log { display: flex; flex-direction: column; gap: 12px; height: min(56vh, 520px); margin-bottom: 16px; padding-right: 4px; overflow-y: auto; }
+.chat__bubble { max-width: min(78%, 60ch); padding: 12px 16px; border-radius: 16px 16px 16px 4px; background: #f3f4f6; color: var(--ink); }
+.chat__bubble--mine { align-self: flex-end; border-radius: 16px 16px 4px 16px; background: var(--accent-strong); color: #fff; }
+.chat__bubble p { margin: 0 0 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat__bubble footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 0.75rem; opacity: 0.9; }
+.chat__bubble button { padding: 0 2px; border: 0; background: none; color: inherit; }
+.chat__typing { margin: 0; color: var(--ink-soft); font-size: 0.875rem; }
+.chat__form { display: flex; gap: 8px; }
+.chat__form .form-control { min-height: 44px; border-radius: 10px; }
+/* A phone shows the list or one conversation, never both */
+.chat__back { display: none; }
+@media (max-width: 860px) {
+  .chat { grid-template-columns: minmax(0, 1fr); }
+  .chat:not(.chat--open) > :last-child, .chat--open > :first-child { display: none; }
+  .chat__back { display: inline-flex; }
+}
