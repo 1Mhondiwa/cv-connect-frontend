@@ -2,13 +2,12 @@ import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Card } from '../../components/ui';
 import api from '../../lib/api';
-import { toFormData } from '../../lib/files';
+import { MAX_MEGABYTES, sizeProblem, toFormData } from '../../lib/files';
 import { errorMessage, fileUrl, formatDate, fullName } from '../../lib/format';
 import { refresh } from '../../lib/queries';
 import { createCv } from './createCv';
 
 const ACCEPTED = '.pdf,.doc,.docx,.txt';
-const MAX_SIZE = 10 * 1024 * 1024;
 
 // Takes a CV by click or by drop. The API reads skills, jobs and education from it.
 const CvUpload = ({ profile }) => {
@@ -25,8 +24,9 @@ const CvUpload = ({ profile }) => {
       setError('Please choose a PDF, Word or text file.');
       return;
     }
-    if (file.size > MAX_SIZE) {
-      setError('The file must be smaller than 10 MB.');
+    const problem = sizeProblem(file);
+    if (problem) {
+      setError(problem);
       return;
     }
     setStatus('uploading');
@@ -68,7 +68,7 @@ const CvUpload = ({ profile }) => {
         >
           <i className="bi bi-cloud-arrow-up" aria-hidden="true" />
           <strong>{status === 'uploading' ? 'Reading your CV…' : cv ? 'Replace your CV' : 'Upload your CV'}</strong>
-          <span>PDF, Word or text, up to 10 MB</span>
+          <span>PDF, Word or text, up to {MAX_MEGABYTES} MB</span>
           <input
             type="file" accept={ACCEPTED} disabled={status === 'uploading'}
             onChange={(event) => {

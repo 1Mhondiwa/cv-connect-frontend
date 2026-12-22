@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Field, Modal, useNotify } from '../../components/ui';
 import api from '../../lib/api';
 import { fullName } from '../../lib/format';
-import { pdfProblem, toFormData } from '../../lib/files';
+import { MAX_MEGABYTES, pdfProblem, toFormData } from '../../lib/files';
 import { refresh } from '../../lib/queries';
 import { useForm } from '../../lib/useForm';
 
@@ -33,7 +33,7 @@ const HireModal = ({ freelancer, request, onClose }) => {
         <Field label="Paid" options={RATE_TYPES} {...form.field('rate_type')} />
         <Field label="Starts" type="date" required {...form.field('start_date')} />
         <Field label="Ends" type="date" required min={form.values.start_date} {...form.field('expected_end_date')} />
-        <Field className="is-wide" label="Contract" type="file" accept="application/pdf" required hint="PDF, up to 10 MB" onChange={(event) => form.set('contract_pdf', event.target.files[0])} />
+        <Field className="is-wide" label="Contract" type="file" accept="application/pdf" required hint={`PDF, up to ${MAX_MEGABYTES} MB`} onChange={(event) => form.set('contract_pdf', event.target.files[0])} />
         <div className="is-wide"><Alert>{form.error}</Alert></div>
         <div className="ui-form__actions">
           <Button variant="quiet" onClick={onClose}>Cancel</Button>
