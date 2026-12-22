@@ -3,8 +3,9 @@ import { Avatar, Button, Card, EmptyState, QueryView, useNotify } from '../../co
 import { errorMessage, formatDateTime, formatDay } from '../../lib/format';
 import './Messages.css';
 
+// A freelancer also sees which company the person writes for.
 const nameOf = (conversation) =>
-  conversation?.freelancer_name || conversation?.associate_name || conversation?.associate_email || 'Conversation';
+  conversation?.freelancer_name || [conversation?.associate_name, conversation?.associate_company].filter(Boolean).join(', ') || 'Conversation';
 
 const ConversationList = ({ items, selected, onOpen }) => (
   <ul className="chat__list">
