@@ -4,7 +4,7 @@ export const PASSWORD_RULES = [
   ['An uppercase letter', (value) => /[A-Z]/.test(value)],
   ['A lowercase letter', (value) => /[a-z]/.test(value)],
   ['A number', (value) => /\d/.test(value)],
-  ['A symbol', (value) => /[^A-Za-z0-9]/.test(value)],
+  ['A symbol', (value) => /[^A-Za-z0-9\s]/.test(value)],
 ];
 
 export const isStrongPassword = (value) => PASSWORD_RULES.every(([, passes]) => passes(value));

@@ -97,7 +97,7 @@ describe('from recommendation to hire', () => {
 describe('RecommendModal', () => {
   it('puts the best skill match first and sends the chosen people', async () => {
     const skill = (skill_name) => ({ skill_name });
-    const base = { availability_status: 'available', experience_years: 4, headline: 'Dev' };
+    const base = { availability_status: 'available', years_experience: 4, headline: 'Dev' };
     const api = mockApi({
       'GET /admin/freelancers': { freelancers: [
         { ...base, freelancer_id: 1, first_name: 'Weak', last_name: 'Match', skills: [skill('Python')] },

@@ -4,7 +4,7 @@ import { useApi } from '../../lib/queries';
 
 const COLUMNS = [
   { header: 'Freelancer', cell: (row) => `${row.freelancer_first_name} ${row.freelancer_last_name}` },
-  { header: 'Company', cell: (row) => row.associate_name },
+  { header: 'Company', cell: (row) => row.company_name },
   { header: 'Project', cell: (row) => row.project_title },
   { header: 'Hired', cell: (row) => formatDate(row.hire_date) },
   { header: 'Status', cell: (row) => <StatusBadge status={row.status} /> },

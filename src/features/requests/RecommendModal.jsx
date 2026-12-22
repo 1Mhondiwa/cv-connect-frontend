@@ -28,7 +28,7 @@ const RecommendModal = ({ request, onClose }) => {
       .map((person) => ({ ...person, matches: countMatches(person, request.required_skills) }))
       .filter((person) => !onlyAvailable || person.availability_status === 'available')
       .filter((person) => [fullName(person), person.headline, ...person.skills.map((skill) => skill.skill_name)].join(' ').toLowerCase().includes(words))
-      .sort((a, b) => b.matches - a.matches || b.experience_years - a.experience_years);
+      .sort((a, b) => b.matches - a.matches || b.years_experience - a.years_experience);
   }, [freelancers.data, request.required_skills, search, onlyAvailable]);
 
   const toggle = (id) => {
@@ -86,7 +86,7 @@ const RecommendModal = ({ request, onClose }) => {
                       <StatusBadge status={person.availability_status} />
                     </div>
                     <Tags items={person.skills.map((skill) => skill.skill_name)} label="Skills" />
-                    <p className="ui-item__meta"><span>{plural(person.experience_years || 0, 'year')}</span><span>{person.matches} of {request.required_skills.length} skills match</span></p>
+                    <p className="ui-item__meta"><span>{plural(person.years_experience || 0, 'year')}</span><span>{person.matches} of {request.required_skills.length} skills match</span></p>
                     <div className="ui-item__actions">
                       <Button size="sm" variant={isChosen ? 'primary' : 'outline'} icon={isChosen ? 'check-lg' : 'plus-lg'} aria-pressed={isChosen} onClick={() => toggle(id)}>{isChosen ? 'Chosen' : 'Choose'}</Button>
                       {isChosen && <Button size="sm" variant={best === id ? 'primary' : 'quiet'} icon="star" aria-pressed={best === id} onClick={() => setBest(best === id ? null : id)}>Best match</Button>}
