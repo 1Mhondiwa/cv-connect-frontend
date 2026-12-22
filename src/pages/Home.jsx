@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import DemoButtons from '../features/account/DemoButtons';
 import CvReader from '../features/landing/CvReader';
+import DemoFilm from '../features/landing/DemoFilm';
 import HireStory from '../features/landing/HireStory';
 import '../features/landing/landing.css';
 
@@ -59,7 +60,7 @@ const Home = () => (
           <p className="site-section__intro">Open the whole product as either side, without an account. Open both in two windows and you can call yourself.</p>
           <DemoButtons />
         </div>
-        <img src="/assets/img/dashboard.webp" width="1440" height="900" loading="lazy" alt="A company’s dashboard with its requests, interviews and hired freelancers" />
+        <DemoFilm />
       </div>
     </section>
 

@@ -103,7 +103,7 @@
 .landing-demo { overflow: hidden; background: #111827; color: #fff; }
 .landing-demo .site-wrap { display: grid; align-items: center; gap: 56px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .landing-demo .site-section__intro { color: #d1d5db; }
-.landing-demo img { width: min(150%, 1000px); max-width: none; height: auto; border-radius: 14px; }
+.landing-demo video { width: 100%; height: auto; border-radius: 14px; }
 .landing-questions .site-wrap { display: grid; gap: 32px 56px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .landing-questions details { border-top: 1px solid var(--line); }
 .landing-questions details:last-child { border-bottom: 1px solid var(--line); }
@@ -121,7 +121,6 @@
   .reader__pages { grid-area: auto; }
   .story__index { position: static; }
   .story__index nav { display: none; }
-  .landing-demo img { width: 100%; }
 }
 @media (max-width: 640px) {
   .reader__pages { grid-template-columns: minmax(0, 1fr); }
