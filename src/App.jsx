@@ -4,7 +4,6 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import ProtectedRoute from './components/layout/ProtectedRoute';
 import PublicLayout from './components/layout/PublicLayout';
 import ScrollToTop from './components/layout/ScrollToTop';
-import ServerStatus from './components/layout/ServerStatus';
 import { Loading, NotifyProvider } from './components/ui';
 import { AuthProvider } from './contexts/AuthContext';
 import { queryClient } from './lib/queries';
@@ -74,7 +73,6 @@ const App = () => (
         <BrowserRouter>
           <ScrollToTop />
           <VisitCounter />
-          <ServerStatus />
           <AppRoutes />
         </BrowserRouter>
       </NotifyProvider>

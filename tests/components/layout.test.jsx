@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 import DashboardLayout from '../../src/components/layout/DashboardLayout';
 import Navbar from '../../src/components/layout/Navbar';
 import ProtectedRoute from '../../src/components/layout/ProtectedRoute';
-import ServerStatus from '../../src/components/layout/ServerStatus';
 import useTab from '../../src/components/layout/useTab';
-import api from '../../src/lib/api';
 import { mockApi, renderApp, signInAs } from '../helpers';
 
 beforeEach(() => {
@@ -72,19 +70,5 @@ describe('Navbar', () => {
     signInAs({ user_type: 'admin' });
     renderApp(<Navbar />);
     expect(screen.getByRole('link', { name: 'Open dashboard' })).toHaveAttribute('href', '/admin/dashboard');
-  });
-});
-
-describe('ServerStatus', () => {
-  it('explains a slow start, keeps asking, and disappears once the server answers', async () => {
-    vi.useFakeTimers();
-    const get = vi.spyOn(api, 'get').mockRejectedValueOnce(new Error('asleep')).mockResolvedValue({ data: {} });
-    renderApp(<ServerStatus />);
-    await act(() => vi.advanceTimersByTimeAsync(2600));
-    expect(screen.getByRole('status')).toHaveTextContent('waking up');
-    await act(() => vi.advanceTimersByTimeAsync(5000));
-    expect(screen.getByRole('status')).toBeEmptyDOMElement();
-    expect(get).toHaveBeenCalledTimes(2);
-    vi.useRealTimers();
   });
 });

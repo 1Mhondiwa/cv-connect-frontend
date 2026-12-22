@@ -1,10 +1,8 @@
-import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Card, Field, QueryView, useNotify } from '../../components/ui';
 import api from '../../lib/api';
 import { errorMessage, fullName } from '../../lib/format';
 import { refresh, useApi } from '../../lib/queries';
-import { onLive } from '../../lib/realtime';
 import { useForm } from '../../lib/useForm';
 import ChangePasswordForm from '../account/ChangePasswordForm';
 import ProfilePicture from '../account/ProfilePicture';
@@ -69,11 +67,8 @@ const Completion = ({ profile }) => {
 
 // Everything a freelancer shows to companies, in one place
 const ProfilePanel = () => {
-  const client = useQueryClient();
   const { notify } = useNotify();
   const profile = useApi(PROFILE);
-
-  useEffect(() => onLive({ availability_updated: () => refresh(client, PROFILE) }), [client]);
 
   return (
     <QueryView query={profile} select={(data) => data.profile}>
