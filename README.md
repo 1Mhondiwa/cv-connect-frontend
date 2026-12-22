@@ -10,7 +10,7 @@ The web app for CV Connect, a platform where companies find and hire freelancers
 
 Part of a three-repo project: [API](https://github.com/1Mhondiwa/cv-connect-backend) · **Web** · [Mobile](https://github.com/1Mhondiwa/cv-connect-mobile)
 
-**No account needed:** the sign-in page has a demo for a company and for a freelancer, filled with invented people. The free server sleeps when nobody uses it, so the first visit can take about a minute.
+**No account needed:** the sign-in page has a demo for a company and for a freelancer, filled with invented people.
 
 ## What it does
 

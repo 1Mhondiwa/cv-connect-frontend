@@ -55,9 +55,9 @@ The open tab is kept in the address (`?tab=interviews`), so Back, Refresh and sh
 
 Signing out clears the session, the cached data and the live connection, so nothing is left for the next person on the device.
 
-## A server that sleeps
+## Living on a free host
 
-The live API runs on a free plan that stops after 15 quiet minutes. `ServerStatus` wakes it as soon as someone opens the site and explains the wait. Requests are allowed 90 seconds for the same reason.
+The live API runs on Vercel, which ends every live connection after five minutes and counts how long the server stays up. So the website treats a dropped connection as normal: it connects again and reloads what it missed, and a video call goes on because it never passes through the server. A tab nobody has touched for ten minutes lets go of its connection until the next touch.
 
 ## Tests
 
