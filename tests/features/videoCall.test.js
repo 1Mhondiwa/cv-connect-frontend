@@ -19,11 +19,11 @@ class FakeConnection {
 const start = async ({ reply = { ok: true, iceServers: ['stun'], peerPresent: false }, video = true } = {}) => {
   const listeners = {};
   const socket = {
-    connected: true, sent: [],
+    connected: true, sent: [], joins: [],
     on: (event, handler) => { listeners[event] = handler; },
     off: (event) => { delete listeners[event]; },
     emit: (...message) => socket.sent.push(message),
-    timeout: () => ({ emitWithAck: async () => reply }),
+    timeout: () => ({ emitWithAck: async (_event, { resuming }) => { socket.joins.push(resuming); return reply; } }),
   };
   const audioTrack = { kind: 'audio' }, videoTrack = { kind: 'video' };
   const stream = { getAudioTracks: () => [audioTrack], getVideoTracks: () => (video ? [videoTrack] : []) };
@@ -80,6 +80,31 @@ describe('createVideoCall', () => {
     await receive('call:peer-left');
     expect(connections[0].close).toHaveBeenCalled();
     expect(onRemoteStream).toHaveBeenLastCalledWith(null);
+    expect(last()).toEqual(['waiting']);
+  });
+  it('keeps talking while the live connection is renewed', async () => {
+    const { socket, statuses, receive } = await start();
+    await receive('call:peer-joined');
+    await receive('call:signal', { description: { type: 'answer', sdp: 'a' } });
+    connections[0].connectionState = 'connected';
+    connections[0].onconnectionstatechange();
+    const before = statuses.length;
+    await receive('disconnect');
+    await receive('connect');
+    await receive('call:peer-joined', { resuming: true });
+    expect(socket.joins).toEqual([false, true]);
+    expect(statuses).toHaveLength(before);
+    expect(connections).toHaveLength(1);
+    await receive('call:peer-joined', { resuming: false });
+    expect(connections).toHaveLength(2);
+  });
+  it('asks who is still here when the two browsers lose each other', async () => {
+    const { socket, receive, last } = await start();
+    await receive('call:peer-joined');
+    connections[0].connectionState = 'failed';
+    connections[0].onconnectionstatechange();
+    await receive('nothing');
+    expect(socket.joins).toEqual([false, false]);
     expect(last()).toEqual(['waiting']);
   });
   it('shares a screen without interrupting the call, even with no camera', async () => {

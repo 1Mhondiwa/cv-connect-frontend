@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '../../components/ui';
-import { getSocket } from '../../lib/realtime';
+import { getSocket, holdOpen } from '../../lib/realtime';
 import { createVideoCall } from './videoCall';
 import './VideoCall.css';
 
@@ -68,6 +68,7 @@ const VideoCall = ({ onClose, onEnd, interview, userType }) => {
   useEffect(() => {
     let cancelled = false;
     let stream;
+    const letGo = holdOpen();
     setStatus('preparing');
     setError('');
 
@@ -99,6 +100,7 @@ const VideoCall = ({ onClose, onEnd, interview, userType }) => {
 
     return () => {
       cancelled = true;
+      letGo();
       callRef.current?.close();
       callRef.current = null;
       stream?.getTracks().forEach((track) => track.stop());

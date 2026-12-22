@@ -4,6 +4,9 @@
 // Every offer starts a fresh connection. That makes joining late, dropping out
 // and coming back the same simple path: whoever is already in the call offers,
 // and the person arriving answers.
+//
+// The live connection may drop and return during a call. As long as the two
+// browsers still reach each other, nobody notices.
 export const createVideoCall = ({ socket, interviewId, stream, onStatus, onRemoteStream }) => {
   let peer = null;
   let iceServers = [];
@@ -13,6 +16,8 @@ export const createVideoCall = ({ socket, interviewId, stream, onStatus, onRemot
   let work = Promise.resolve();
 
   const send = (signal) => socket.emit('call:signal', { interviewId, ...signal });
+
+  const isTalking = () => peer?.connectionState === 'connected';
 
   // Signals must be handled in the order they arrive.
   const inOrder = (task) => {
@@ -46,7 +51,8 @@ export const createVideoCall = ({ socket, interviewId, stream, onStatus, onRemot
       if (state === 'disconnected') onStatus('reconnecting');
       if (state === 'failed') {
         onStatus('reconnecting');
-        if (offering) inOrder(makeOffer);
+        // Asks who is still here. If the other person is, they offer again.
+        if (offering && socket.connected) join();
       }
     };
 
@@ -89,18 +95,19 @@ export const createVideoCall = ({ socket, interviewId, stream, onStatus, onRemot
   };
 
   const join = async () => {
+    const resuming = isTalking();
     try {
-      const reply = await socket.timeout(15000).emitWithAck('call:join', { interviewId });
+      const reply = await socket.timeout(15000).emitWithAck('call:join', { interviewId, resuming });
       if (closed) return;
       if (!reply.ok) {
         onStatus('refused', reply.message);
         return;
       }
       iceServers = reply.iceServers;
-      onStatus(reply.peerPresent ? 'connecting' : 'waiting');
+      if (!resuming) onStatus(reply.peerPresent ? 'connecting' : 'waiting');
     } catch {
       // The connection dropped before the answer: the next 'connect' joins again.
-      if (!closed) onStatus('reconnecting');
+      if (!closed && !isTalking()) onStatus('reconnecting');
     }
   };
 
@@ -113,8 +120,12 @@ export const createVideoCall = ({ socket, interviewId, stream, onStatus, onRemot
   };
   const events = {
     connect: () => join(),
-    disconnect: () => onStatus('reconnecting'),
-    'call:peer-joined': forThisCall(() => inOrder(makeOffer)),
+    disconnect: () => {
+      if (!isTalking()) onStatus('reconnecting');
+    },
+    'call:peer-joined': forThisCall(({ resuming }) => {
+      if (!resuming || !isTalking()) inOrder(makeOffer);
+    }),
     'call:signal': forThisCall((data) => inOrder(() => handleSignal(data))),
     'call:peer-left': forThisCall(() => inOrder(() => {
       closePeer();
