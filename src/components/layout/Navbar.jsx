@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { homeOf } from '../../lib/roles';
+import Brand from './Brand';
 
-const LINKS = [['/#how-it-works', 'How it works'], ['/#companies', 'For companies'], ['/contact', 'Contact']];
+const LINKS = [['/#how-it-works', 'How it works'], ['/#freelancers', 'For freelancers'], ['/#companies', 'For companies'], ['/contact', 'Contact']];
 
 const Navbar = () => {
   const { user } = useAuth();
@@ -12,9 +13,7 @@ const Navbar = () => {
   return (
     <header className="site-nav">
       <div className="site-wrap">
-        <Link to="/" className="site-nav__brand" onClick={close}>
-          <img src="/assets/img/cv-connect_logo.png" alt="" width="36" height="36" />CV Connect
-        </Link>
+        <Brand onClick={close} />
         <button type="button" className="site-nav__toggle" aria-label="Toggle menu" aria-expanded={isOpen} aria-controls="site-links" onClick={() => setIsOpen(!isOpen)}>
           <i className={`bi bi-${isOpen ? 'x-lg' : 'list'}`} aria-hidden="true" />
         </button>
