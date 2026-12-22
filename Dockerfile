@@ -1,34 +1,14 @@
-# Build stage
-FROM node:18-alpine as build
-
+# Builds the site, then serves it with nginx.
+#   docker build --build-arg VITE_API_URL=https://api.example.com -t cv-connect-web .
+FROM node:24-alpine AS build
 WORKDIR /app
-
-# Copy package files
 COPY package*.json ./
-
-# Install dependencies
-RUN npm ci
-
-# Copy source code
+RUN npm ci --ignore-scripts
 COPY . .
-
-# Build the application
+ARG VITE_API_URL
 RUN npm run build
 
-# Production stage with nginx
 FROM nginx:alpine
-
-# Remove default nginx config
-RUN rm /etc/nginx/conf.d/default.conf
-
-# Copy custom nginx config
-COPY nginx.conf /etc/nginx/conf.d/
-
-# Copy build files to nginx
+COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
-
-# Expose port 80
 EXPOSE 80
-
-# Start nginx
-CMD ["nginx", "-g", "daemon off;"]

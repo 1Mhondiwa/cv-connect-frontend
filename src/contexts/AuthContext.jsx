@@ -1,116 +1,57 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import api from '../utils/axios';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import api, { setSignedOutHandler } from '../lib/api';
+import { closeSocket } from '../lib/realtime';
+import { clearSession, readSession, saveSession } from '../lib/session';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
-// eslint-disable-next-line react-refresh/only-export-components -- consumer hook used with context provider
+// eslint-disable-next-line react-refresh/only-export-components -- the hook belongs with its provider
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };
 
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const client = useQueryClient();
+  const [user, setUser] = useState(readSession);
 
-  // Check if user is authenticated on app load
-  useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem('token');
-      const storedUser = localStorage.getItem('user');
-      
-      if (token && storedUser) {
-        try {
-          // Verify token is still valid by making a request
-          const response = await api.get('/auth/verify');
-          if (response.data.success) {
-            setUser(JSON.parse(storedUser));
-            setIsAuthenticated(true);
-          } else {
-            // Token is invalid, clear storage
-            logout();
-          }
-        } catch (error) {
-          // Only clear storage for authentication errors, not network errors
-          if (error.response?.status === 401) {
-            logout();
-          } else {
-            // For other network errors, keep the user logged in but mark as loading
-            console.warn('Network error during auth check:', error);
-            if (storedUser) {
-              setUser(JSON.parse(storedUser));
-              setIsAuthenticated(true);
-            }
-          }
-        }
-      }
-      setLoading(false);
-    };
-
-    checkAuth();
-  }, []);
-
-  const login = async (email, password) => {
-    try {
-      const response = await api.post('/auth/login', { email, password });
-      
-      if (response.data.success) {
-        const { token, user: userData } = response.data;
-        
-        localStorage.setItem('token', token);
-        localStorage.setItem('user', JSON.stringify(userData));
-        
-        setUser(userData);
-        setIsAuthenticated(true);
-        
-        return { success: true, user: userData };
-      } else {
-        return { success: false, message: response.data.message };
-      }
-    } catch (error) {
-      console.error('Login error:', error);
-      
-      let errorMessage = 'Login failed. Please check your credentials and try again.';
-      
-      if (error.response?.data?.message) {
-        errorMessage = error.response.data.message;
-      }
-      
-      return {
-        success: false,
-        message: errorMessage
-      };
-    }
-  };
-
-  const logout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+  // Nothing of one account may stay behind for the next one on this device.
+  const logout = useCallback(() => {
+    clearSession();
+    closeSocket();
+    client.clear();
     setUser(null);
-    setIsAuthenticated(false);
-  };
+  }, [client]);
 
-  const updateUser = (updatedUserData) => {
-    setUser(updatedUserData);
-    localStorage.setItem('user', JSON.stringify(updatedUserData));
-  };
+  useEffect(() => {
+    setSignedOutHandler(logout);
+    // Ends a session the server no longer accepts. Being offline does not.
+    if (readSession()) api.get('/auth/verify').catch(() => {});
+    return () => setSignedOutHandler(() => {});
+  }, [logout]);
 
-  const value = {
-    user,
-    isAuthenticated,
-    loading,
-    login,
-    logout,
-    updateUser
-  };
+  const value = useMemo(() => {
+    const start = async (path, body) => {
+      const { data } = await api.post(path, body);
+      client.clear();
+      saveSession(data);
+      setUser(data.user);
+      return data.user;
+    };
+    return {
+      user,
+      logout,
+      login: (email, password) => start('/auth/login', { email, password }),
+      loginAsDemo: (role) => start('/auth/demo', { role }),
+      updateUser: (changes) => {
+        const updated = { ...user, ...changes };
+        saveSession({ user: updated });
+        setUser(updated);
+      },
+    };
+  }, [client, logout, user]);
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
-}; 
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};

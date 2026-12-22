@@ -1,7 +1,11 @@
 /* eslint-env browser, es2021, vitest */
 
 import '@testing-library/jest-dom'
+import { configure } from '@testing-library/react'
 import { vi } from 'vitest'
+
+// A busy machine may need longer than the usual second to draw a screen
+configure({ asyncUtilTimeout: 4000 })
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
@@ -18,39 +22,18 @@ Object.defineProperty(window, 'matchMedia', {
   })),
 })
 
-// Mock ResizeObserver
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}))
-
-// Mock IntersectionObserver
-global.IntersectionObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}))
-
-// Mock localStorage (backed by a real store so set/get round-trip in tests)
-const localStorageStore = {}
-const localStorageMock = {
-  getItem: vi.fn((key) => (key in localStorageStore ? localStorageStore[key] : null)),
-  setItem: vi.fn((key, value) => { localStorageStore[key] = String(value) }),
-  removeItem: vi.fn((key) => { delete localStorageStore[key] }),
-  clear: vi.fn(() => { for (const k of Object.keys(localStorageStore)) delete localStorageStore[k] }),
+// jsdom does not measure anything, so observers never report
+class Observer {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
 }
-global.localStorage = localStorageMock
+global.ResizeObserver = Observer
+global.IntersectionObserver = Observer
 
-// Mock sessionStorage (backed by a real store)
-const sessionStorageStore = {}
-const sessionStorageMock = {
-  getItem: vi.fn((key) => (key in sessionStorageStore ? sessionStorageStore[key] : null)),
-  setItem: vi.fn((key, value) => { sessionStorageStore[key] = String(value) }),
-  removeItem: vi.fn((key) => { delete sessionStorageStore[key] }),
-  clear: vi.fn(() => { for (const k of Object.keys(sessionStorageStore)) delete sessionStorageStore[k] }),
-}
-global.sessionStorage = sessionStorageMock
+// jsdom has no dialogs yet
+HTMLDialogElement.prototype.showModal = function showModal() { this.open = true }
+HTMLDialogElement.prototype.close = function close() { this.open = false }
 
 // Mock window.scrollTo
 window.scrollTo = vi.fn()

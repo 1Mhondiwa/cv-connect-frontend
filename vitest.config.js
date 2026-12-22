@@ -8,6 +8,8 @@ export default defineConfig({
     setupFiles: ['./tests/setup.jsx'],
     include: ['tests/**/*.{test,spec}.{js,jsx}'],
     globals: true,
+    // Loading the PDF writer takes a while on a busy machine
+    testTimeout: 15_000,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

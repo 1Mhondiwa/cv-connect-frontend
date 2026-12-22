@@ -1,37 +1,48 @@
-# CV-Connect Web
+# CV Connect Web
 
 [![CI](https://github.com/1Mhondiwa/cv-connect-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/1Mhondiwa/cv-connect-frontend/actions/workflows/ci.yml)
 
-The web app for CV-Connect, a platform where companies find and hire freelancers.
+The web app for CV Connect, a platform where companies find and hire freelancers.
 
 **[Open the live site](https://cv-connect-app.vercel.app)**
 
-![CV-Connect services page](docs/screenshot.webp)
+![A company's requests in CV Connect](docs/screenshot.webp)
 
 Part of a three-repo project: [API](https://github.com/1Mhondiwa/cv-connect-backend) · **Web** · [Mobile](https://github.com/1Mhondiwa/cv-connect-mobile)
 
+**No account needed:** the sign-in page has a demo for a company and for a freelancer, filled with invented people.
+
 ## What it does
 
-- **Freelancers** upload a CV, review the details extracted from it, and manage their profile and interviews
-- **Companies** request talent, message freelancers, schedule interviews and manage hires
-- **Admins** approve accounts, manage users and follow platform activity
-- **Everyone** gets real-time messaging, plus video interviews in the browser
+- **Freelancers** upload a CV, check the details read from it, answer interview invitations, and sign contracts
+- **Companies** describe the work, compare the people recommended to them, interview them and hire them
+- **Staff** review companies, answer requests and recommend freelancers
+- **Administrators** also see analytics and a report measured on the server
+- **Everyone** gets live messages with typing and unread counts, and one-to-one video interviews with screen sharing
 
-## Stack
+## How it is built
 
-React 19, Vite 7, React Router 7, Socket.io, Recharts, Vitest, Testing Library
+React 19, Vite 7, React Router 7, TanStack Query, Socket.io, WebRTC, Recharts, Vitest and Testing Library.
+
+- One component library and one dashboard frame for all four roles
+- One folder per feature, each with its own tests
+- Charts, dashboards and the PDF writer load only when they are needed
+- Keyboard and screen reader support: native dialogs, labelled fields, a table behind every chart
+
+[ARCHITECTURE.md](ARCHITECTURE.md) explains the structure and the decisions behind it.
 
 ## Run it locally
 
-You need Node.js 20.19 or later, and a running [CV-Connect API](https://github.com/1Mhondiwa/cv-connect-backend).
+You need Node.js 22 or later, and a running [CV Connect API](https://github.com/1Mhondiwa/cv-connect-backend).
 
 ```bash
 git clone https://github.com/1Mhondiwa/cv-connect-frontend.git
 cd cv-connect-frontend
 npm install
-cp .env.example .env   # point VITE_API_URL and VITE_SOCKET_URL at your API
 npm run dev
 ```
+
+It expects the API at `http://localhost:5000`. To use another address, copy `.env.example` to `.env` and change `VITE_API_URL`.
 
 ## Tests and quality
 
@@ -43,10 +54,6 @@ npm run build
 ```
 
 A pre-commit hook lints staged files, and CI runs on every push and pull request to `main`.
-
-## Learn the code
-
-[ARCHITECTURE.md](ARCHITECTURE.md) covers the folder layout, providers, routes and role-based access.
 
 ## License
 
