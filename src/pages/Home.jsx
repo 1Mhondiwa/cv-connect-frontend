@@ -1,64 +1,74 @@
 import { Link } from 'react-router-dom';
 import DemoButtons from '../features/account/DemoButtons';
+import CvReader from '../features/landing/CvReader';
+import HireStory from '../features/landing/HireStory';
+import '../features/landing/landing.css';
 
-const STEPS = [
-  ['file-earmark-person', 'Upload your CV', 'We read your skills, jobs and education from it, and you check the result.'],
-  ['people', 'Get recommended', 'A person reads each company’s request and suggests the freelancers who fit.'],
-  ['camera-video', 'Meet on a video call', 'Companies book an interview, and you both join it here in the browser.'],
-  ['file-earmark-check', 'Sign and start', 'The contract, the signed copy and every message stay in one place.'],
+const SIDES = [
+  {
+    id: 'freelancers', title: 'For freelancers', to: '/register', action: 'Join as a freelancer',
+    points: ['Your profile fills itself in from the CV you already have.', 'Companies come to you, with the work and the budget written down.', 'Feedback after every interview, so you know where you stand.'],
+  },
+  {
+    id: 'companies', title: 'For companies', to: '/company/apply', action: 'Hire a freelancer',
+    points: ['Describe the work once, and choose from people who fit it.', 'Rates, experience and finished projects, side by side.', 'Interview, contract and messages in one place.'],
+  },
 ];
 
-const FOR_COMPANIES = [
-  ['pencil-square', 'Describe the work', 'Tell us the skills, the budget and when you need someone.'],
-  ['person-check', 'Compare a short list', 'See rates, experience and finished projects, side by side.'],
-  ['star', 'Decide together', 'Rate each interview, then hire from the same screen.'],
+const QUESTIONS = [
+  ['Is this a real service?', 'It is a complete, working product, designed and built by one developer, Tapiwanashe Mhondiwa. The people in the demo are invented. The source code is public.'],
+  ['What happens to the CV I try here?', 'It is read in memory and the result goes back to your screen. Neither the file nor the result is saved.'],
+  ['Who sees my CV after I join?', 'You, our staff, and the companies you are recommended to. Files open through links that expire.'],
+  ['Can anyone listen in on an interview?', 'Video and sound are encrypted and travel between the two browsers. Only the company and the freelancer on the interview can join, and nothing is recorded.'],
 ];
-
-const Steps = ({ items }) => (
-  <ul className="site-steps">
-    {items.map(([icon, title, text]) => (
-      <li key={title}><i className={`bi bi-${icon}`} aria-hidden="true" /><h3>{title}</h3><p>{text}</p></li>
-    ))}
-  </ul>
-);
 
 const Home = () => (
-  <main>
-    <section className="site-hero">
+  <main className="landing">
+    <section className="landing-hero">
       <div className="site-wrap">
-        <div>
-          <h1>From CV to contract, in one place</h1>
-          <p>CV Connect brings freelancers and companies together: recommendations by real people, video interviews, messages and signed contracts.</p>
+        <h1>From CV to contract, in one place</h1>
+        <div className="landing-hero__intro">
+          <p>CV Connect brings freelancers and companies together. It reads the CV, a person makes the match, and the interview, contract and messages all happen here.</p>
           <div className="site-actions">
-            <Link className="ui-button ui-button--primary" to="/register">Join as a freelancer</Link>
-            <Link className="ui-button ui-button--outline" to="/company/apply">Hire a freelancer</Link>
+            <Link className="ui-button" to="/register">Join as a freelancer</Link>
+            <Link className="ui-button ui-button--line" to="/company/apply">Hire a freelancer</Link>
           </div>
         </div>
-        <img src="/assets/img/dashboard.webp" width="1440" height="900" alt="A company’s dashboard with its requests, interviews and hired freelancers" />
+        <CvReader />
       </div>
     </section>
 
     <section className="site-section" id="how-it-works">
+      <div className="site-wrap"><HireStory /></div>
+    </section>
+
+    <section className="landing-sides" aria-label="For freelancers and companies">
+      {SIDES.map(({ id, title, points, to, action }) => (
+        <div key={id} id={id}>
+          <h2>{title}</h2>
+          <ul>{points.map((point) => <li key={point}>{point}</li>)}</ul>
+          <Link className="ui-button" to={to}>{action}</Link>
+        </div>
+      ))}
+    </section>
+
+    <section className="site-section landing-demo" id="demo">
       <div className="site-wrap">
-        <h2>How it works</h2>
-        <p className="site-section__intro">For freelancers, everything starts with the CV you already have.</p>
-        <Steps items={STEPS} />
+        <div>
+          <h2>Walk in and look around</h2>
+          <p className="site-section__intro">Open the whole product as either side, without an account. Open both in two windows and you can call yourself.</p>
+          <DemoButtons />
+        </div>
+        <img src="/assets/img/dashboard.webp" width="1440" height="900" loading="lazy" alt="A company’s dashboard with its requests, interviews and hired freelancers" />
       </div>
     </section>
 
-    <section className="site-section site-section--dark" id="companies">
+    <section className="site-section landing-questions">
       <div className="site-wrap">
-        <h2>For companies</h2>
-        <p className="site-section__intro">Skip the long search. Say what you need and choose from people we suggest.</p>
-        <Steps items={FOR_COMPANIES} />
-      </div>
-    </section>
-
-    <section className="site-section" id="demo">
-      <div className="site-wrap">
-        <h2>Try it without an account</h2>
-        <p className="site-section__intro">Open the demo as a company or as a freelancer. Everyone in it is invented, and it resets regularly.</p>
-        <DemoButtons />
+        <h2>Fair questions</h2>
+        <div>
+          {QUESTIONS.map(([question, answer]) => <details key={question} name="questions"><summary>{question}</summary><p>{answer}</p></details>)}
+        </div>
       </div>
     </section>
   </main>
