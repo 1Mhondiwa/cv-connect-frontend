@@ -3,10 +3,10 @@ import { formatDate, formatDay } from '../../lib/format';
 
 // Checked for colour blindness and contrast; always used in this order.
 const COLORS = ['#e25a08', '#2563c9', '#0d9488'];
-const INK = '#4b5563';
+const INK = 'var(--ink-soft)';
 const TICK = { fontSize: 12, fill: INK };
-const GRID = '#e5e7eb';
-const TOOLTIP = { border: `1px solid ${GRID}`, borderRadius: 8, color: '#111827' };
+const GRID = 'var(--line)';
+const TOOLTIP = { border: `1px solid ${GRID}`, borderRadius: 8, background: 'var(--surface)', color: 'var(--ink)' };
 
 const legendText = (value) => <span style={{ color: INK }}>{value}</span>;
 
@@ -42,7 +42,7 @@ export const TrendChart = ({ label, rows, series, period }) => (
         <Tooltip contentStyle={TOOLTIP} labelFormatter={(date) => `${period} ${formatDate(date)}`} />
         {series.length > 1 && <Legend iconType="plainline" formatter={legendText} />}
         {series.map(({ key, name }, index) => (
-          <Area key={key} type="linear" dataKey={key} name={name} stroke={COLORS[index]} strokeWidth={2} fill={COLORS[index]} fillOpacity={0.1} activeDot={{ r: 5, stroke: '#fff', strokeWidth: 2 }} isAnimationActive={false} />
+          <Area key={key} type="linear" dataKey={key} name={name} stroke={COLORS[index]} strokeWidth={2} fill={COLORS[index]} fillOpacity={0.1} activeDot={{ r: 5, stroke: 'var(--surface)', strokeWidth: 2 }} isAnimationActive={false} />
         ))}
       </AreaChart>
     </ResponsiveContainer>
@@ -57,7 +57,7 @@ export const BarList = ({ label, rows, nameKey, nameLabel, series, max }) => (
       <BarChart data={rows} layout="vertical" margin={{ top: 0, right: 36, bottom: 0, left: 0 }} barGap={2}>
         <XAxis type="number" domain={[0, max || 'dataMax']} hide />
         <YAxis type="category" dataKey={nameKey} width={130} tick={{ ...TICK, fontSize: 13 }} tickLine={false} axisLine={false} interval={0} />
-        <Tooltip contentStyle={TOOLTIP} cursor={{ fill: '#f9fafb' }} />
+        <Tooltip contentStyle={TOOLTIP} cursor={{ fill: 'var(--page)' }} />
         {series.length > 1 && <Legend iconType="circle" formatter={legendText} />}
         {series.map(({ key, name }, index) => (
           <Bar key={key} dataKey={key} name={name} fill={COLORS[index]} maxBarSize={16} radius={[0, 4, 4, 0]} isAnimationActive={false}>

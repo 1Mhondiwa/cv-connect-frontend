@@ -1,18 +1,19 @@
-.site { display: flex; flex-direction: column; min-height: 100dvh; background: #fff; color: var(--ink); }
+.site { display: flex; flex-direction: column; min-height: 100dvh; background: var(--surface); color: var(--ink); }
 .site > main { flex: 1; }
 .site-wrap { width: min(100% - 40px, 1240px); margin-inline: auto; }
 
 /* Navigation */
-.site-nav { position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--line); background: #fff; }
+.site-nav { position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--line); background: var(--surface); }
 .site-nav > div { display: flex; align-items: center; justify-content: space-between; min-height: 68px; }
 .site-nav__brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-size: 1.125rem; font-weight: 700; text-decoration: none; }
+.site-nav__brand img { border-radius: 8px; }
 .site-nav nav { display: flex; align-items: center; gap: 28px; }
 .site-nav nav a:not(.ui-button) { color: var(--ink-soft); font-weight: 500; text-decoration: none; }
-.site-nav nav a:not(.ui-button):hover { color: var(--accent-strong); }
+.site-nav nav a:not(.ui-button):hover { color: var(--accent-text); }
 .site-nav__toggle { display: none; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font-size: 1.5rem; }
 @media (max-width: 991px) {
   .site-nav__toggle { display: block; }
-  .site-nav nav { position: absolute; inset: 100% 0 auto; display: none; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 20px 20px; border-bottom: 1px solid var(--line); background: #fff; }
+  .site-nav nav { position: absolute; inset: 100% 0 auto; display: none; flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 20px 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
   .site-nav nav.is-open { display: flex; }
   .site-nav nav a:not(.ui-button) { padding: 10px 0; }
 }
@@ -31,7 +32,7 @@
 .site-form__box--md { max-width: 720px; }
 .site-form__title { margin: 0 0 6px; font-size: 1.625rem; font-weight: 700; }
 .site-form__footer { margin: 20px 0 0; color: var(--ink-soft); text-align: center; }
-.site-form a:not(.ui-button), .site-text a:not(.ui-button) { color: var(--accent-strong); font-weight: 500; }
+.site-form a:not(.ui-button), .site-text a:not(.ui-button) { color: var(--accent-text); font-weight: 500; }
 .site-demo { display: grid; gap: 10px; padding-top: 20px; border-top: 1px solid var(--line); }
 
 .site-footer { padding: 56px 0 40px; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: 0.9375rem; }

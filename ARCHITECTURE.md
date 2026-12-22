@@ -30,7 +30,7 @@ Dependencies point one way: `pages` → `features` → `components` and `lib`. A
 
 ## One look for every role
 
-Freelancers, companies, staff and administrators all use `DashboardLayout` and the components in `components/ui`. Colours, spacing and corners are variables at the top of `ui.css`. To add a screen, add an item to the `SECTIONS` list in its dashboard page and a panel with the same id.
+Freelancers, companies, staff and administrators all use `DashboardLayout` and the components in `components/ui`. Colours, spacing and corners are variables at the top of `ui.css`. Each colour holds a light and a dark value through `light-dark()`, so the site follows the device, and a part such as the orange hero can keep one of them with `color-scheme`. To add a screen, add an item to the `SECTIONS` list in its dashboard page and a panel with the same id.
 
 The open tab is kept in the address (`?tab=interviews`), so Back, Refresh and shared links work.
 
