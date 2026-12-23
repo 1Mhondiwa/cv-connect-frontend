@@ -10,6 +10,7 @@ const CV = {
 };
 const file = (size = 10) => new File([new Uint8Array(size)], 'thandi.pdf', { type: 'application/pdf' });
 const result = () => screen.getByRole('region', { name: 'What we read from it' });
+const FILM = /interviews a freelancer by video/;
 const choose = (chosen) => userEvent.upload(screen.getByLabelText(/try it with your own CV/), chosen);
 
 beforeEach(() => vi.restoreAllMocks());
@@ -72,9 +73,9 @@ describe('while scrolling', () => {
     const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause').mockReturnValue();
     renderApp(<Home />);
     expect(play).not.toHaveBeenCalled();
-    scrollTo(screen.getByLabelText(/interviews a freelancer by video/));
+    scrollTo(screen.getByLabelText(FILM));
     expect(play).toHaveBeenCalledOnce();
-    scrollTo(screen.getByLabelText(/interviews a freelancer by video/), false);
+    scrollTo(screen.getByLabelText(FILM), false);
     expect(pause).toHaveBeenCalledOnce();
   });
 
@@ -82,7 +83,20 @@ describe('while scrolling', () => {
     vi.stubGlobal('matchMedia', (query) => ({ matches: query.includes('reduce') }));
     const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
     renderApp(<Home />);
-    scrollTo(screen.getByLabelText(/interviews a freelancer by video/));
+    scrollTo(screen.getByLabelText(FILM));
     expect(play).not.toHaveBeenCalled();
+  });
+
+  it('starts again with the voice when somebody asks for it', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    renderApp(<Home />);
+    const film = screen.getByLabelText(FILM);
+    film.currentTime = 20;
+    await userEvent.click(screen.getByRole('button', { name: 'Watch with sound' }));
+    expect(film.muted).toBe(false);
+    expect(film.currentTime).toBe(0);
+    fireEvent(film, new Event('volumechange'));
+    expect(screen.queryByRole('button', { name: 'Watch with sound' })).toBeNull();
+    expect(film.querySelector('track')).toHaveAttribute('src', '/assets/video/tour.vtt');
   });
 });

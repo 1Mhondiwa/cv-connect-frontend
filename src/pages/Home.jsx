@@ -59,6 +59,7 @@ const Home = () => (
           <h2>Walk in and look around</h2>
           <p className="site-section__intro">Open the whole product as either side, without an account. Open both in two windows and you can call yourself.</p>
           <DemoButtons />
+          <p className="landing-demo__phone">There is a phone app too. <a href="https://cv-connect-mobile.vercel.app">Try it on your phone</a>.</p>
         </div>
         <DemoFilm />
       </div>
