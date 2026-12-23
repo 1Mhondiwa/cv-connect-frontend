@@ -103,7 +103,11 @@
 .landing-demo { overflow: hidden; background: #111827; color: #fff; }
 .landing-demo .site-wrap { display: grid; align-items: center; gap: 56px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .landing-demo .site-section__intro { color: #d1d5db; }
-.landing-demo video { width: 100%; height: auto; border-radius: 14px; }
+.landing-film { position: relative; }
+.landing-film video { display: block; width: 100%; height: auto; border-radius: 14px; }
+.landing-film__sound { position: absolute; top: 14px; right: 14px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35); }
+.landing-demo__phone { margin: 24px 0 0; color: #d1d5db; }
+.landing-demo__phone a { color: #fff; text-underline-offset: 4px; }
 .landing-questions .site-wrap { display: grid; gap: 32px 56px; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .landing-questions details { border-top: 1px solid var(--line); }
 .landing-questions details:last-child { border-bottom: 1px solid var(--line); }
