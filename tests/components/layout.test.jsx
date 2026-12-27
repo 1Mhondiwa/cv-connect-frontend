@@ -12,7 +12,7 @@ beforeEach(() => {
   vi.restoreAllMocks();
   mockApi({ 'GET /auth/verify': {} });
 });
-
+// 
 describe('ProtectedRoute', () => {
   const visit = () => renderApp(
     <Routes>
