@@ -3,6 +3,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import AnalyticsPanel from '../../src/features/admin/AnalyticsPanel';
 import ApplicationsPanel from '../../src/features/admin/ApplicationsPanel';
 import CompaniesPanel from '../../src/features/admin/CompaniesPanel';
+import FreelancersPanel from '../../src/features/admin/FreelancersPanel';
 import SystemReport from '../../src/features/admin/SystemReport';
 import StaffDashboard from '../../src/pages/StaffDashboard';
 import { mockApi, renderApp, signInAs } from '../helpers';
@@ -58,6 +59,36 @@ describe('CompaniesPanel', () => {
     expect(api.sent('PUT', '/admin/users/21/toggle-active')).toHaveLength(0);
     fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Deactivate' }));
     await waitFor(() => expect(api.sent('PUT', '/admin/users/21/toggle-active')).toHaveLength(1));
+  });
+});
+
+describe('FreelancersPanel', () => {
+  const freelancer = {
+    freelancer_id: 7, first_name: 'Nia', last_name: 'Mokoena', email: 'nia@example.com', headline: 'Data Engineer',
+    skills: [{ skill_name: 'Python' }], years_experience: 4, hourly_rate: 450, availability_status: 'available',
+    is_approved: false, profile_picture_url: null,
+  };
+  it('lets staff save private notes and approve a profile', async () => {
+    const api = mockApi({
+      'GET /admin/freelancers': { freelancers: [freelancer] },
+      'GET /admin/freelancers/7/profile': { freelancer: {
+        ...freelancer, phone: '0820000000', address: 'Johannesburg', summary: 'Builds reliable data pipelines.', created_at: '2026-11-01',
+        completed_jobs: [], admin_notes: '', cv: { original_filename: 'nia.pdf', stored_filename: 'stored.pdf', parsed_data: { work_experience: [], education: [] } },
+      } },
+      'PUT /admin/freelancers/7/notes': {},
+      'PUT /admin/freelancers/7/approve': {},
+    });
+    renderApp(<FreelancersPanel />);
+    fireEvent.click(await screen.findByRole('button', { name: 'View' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByRole('heading', { name: 'Nia Mokoena' })).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByLabelText('Notes'), { target: { value: 'Strong Laravel and SQL work.' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save notes' }));
+    expect(await screen.findByText('Notes saved.')).toBeInTheDocument();
+    expect(api.sent('PUT', '/admin/freelancers/7/notes')).toEqual([{ notes: 'Strong Laravel and SQL work.' }]);
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Approve profile' }));
+    await waitFor(() => expect(api.sent('PUT', '/admin/freelancers/7/approve')).toEqual([{}]));
+    expect(await screen.findByText('Freelancer approved.')).toBeInTheDocument();
   });
 });
 
