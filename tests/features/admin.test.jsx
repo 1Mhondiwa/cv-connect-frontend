@@ -5,6 +5,7 @@ import ApplicationsPanel from '../../src/features/admin/ApplicationsPanel';
 import CompaniesPanel from '../../src/features/admin/CompaniesPanel';
 import FreelancersPanel from '../../src/features/admin/FreelancersPanel';
 import SystemReport from '../../src/features/admin/SystemReport';
+import TalentRequestsPanel from '../../src/features/admin/TalentRequestsPanel';
 import StaffDashboard from '../../src/pages/StaffDashboard';
 import { mockApi, renderApp, signInAs } from '../helpers';
 
@@ -89,6 +90,60 @@ describe('FreelancersPanel', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Approve profile' }));
     await waitFor(() => expect(api.sent('PUT', '/admin/freelancers/7/approve')).toEqual([{}]));
     expect(await screen.findByText('Freelancer approved.')).toBeInTheDocument();
+  });
+});
+
+describe('TalentRequestsPanel', () => {
+  const request = (overrides) => ({
+    request_id: 11, title: 'Build a booking portal', description: 'Replace the manual booking sheet.',
+    required_skills: ['React', 'PostgreSQL'], min_experience: 3, preferred_location: 'Johannesburg',
+    budget_range: 'R45 000 - R60 000', urgency_level: 'high', status: 'pending', created_at: '2026-12-18',
+    company_name: 'Northgate Logistics', associate_email: 'ops@northgate.example', recommendation_count: 0, ...overrides,
+  });
+  const person = (overrides) => ({
+    freelancer_id: 7, first_name: 'Nia', last_name: 'Mokoena', headline: 'Full-stack engineer',
+    skills: [{ skill_name: 'React' }, { skill_name: 'PostgreSQL' }], years_experience: 4,
+    availability_status: 'available', profile_picture_url: null, ...overrides,
+  });
+  it('filters companies\' requests and recommends an available person as the best match', async () => {
+    const api = mockApi({
+      'GET /admin/associate-requests': { requests: [
+        request(),
+        request({ request_id: 12, title: 'Maintain the staff intranet', status: 'completed', recommendation_count: 1 }),
+      ] },
+      'GET /admin/freelancers': { freelancers: [
+        person(),
+        person({ freelancer_id: 8, first_name: 'Sipho', last_name: 'Dlamini', skills: [{ skill_name: 'React' }], availability_status: 'busy' }),
+      ] },
+      'POST /admin/associate-requests/11/recommendations': {},
+    });
+    renderApp(<TalentRequestsPanel />);
+    expect(await screen.findByText('Build a booking portal')).toBeInTheDocument();
+    expect(screen.getByText('Maintain the staff intranet')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /Recommend/ })).toHaveLength(1);
+
+    fireEvent.change(screen.getByLabelText('Show'), { target: { value: 'pending' } });
+    expect(screen.queryByText('Maintain the staff intranet')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Recommend people' }));
+
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByRole('heading', { name: 'Recommend people for “Build a booking portal”' })).toBeInTheDocument();
+    expect(await within(dialog).findByText('Nia Mokoena')).toBeInTheDocument();
+    expect(within(dialog).queryByText('Sipho Dlamini')).toBeNull();
+    fireEvent.change(within(dialog).getByLabelText('Show'), { target: { value: 'no' } });
+    expect(within(dialog).getByText('Sipho Dlamini')).toBeInTheDocument();
+
+    const card = within(dialog).getByText('Nia Mokoena').closest('article');
+    fireEvent.click(within(card).getByRole('button', { name: 'Choose' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Best match' }));
+    fireEvent.change(within(dialog).getByLabelText('Why you suggest them'), { target: { value: 'Built a booking portal with React and PostgreSQL.' } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Recommend 1 freelancer' }));
+
+    await waitFor(() => expect(api.sent('POST', '/admin/associate-requests/11/recommendations')).toEqual([{
+      freelancer_ids: [7], admin_notes: 'Built a booking portal with React and PostgreSQL.', highlighted_freelancers: [7],
+    }]));
+    expect(await screen.findByText('Northgate Logistics can now see your recommendations.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 });
 
